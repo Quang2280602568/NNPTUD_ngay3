@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Products Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0f1a2b;
+      --muted: #5f6b7a;
+      --accent: #2f8f84;
+      --accent-strong: #1f6f66;
+      --surface: #ffffff;
+      --surface-soft: rgba(255, 255, 255, 0.75);
+      --stroke: #e1e7f0;
+    }
+    body {
+      font-family: "Work Sans", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(47, 143, 132, 0.18), transparent 50%),
+        radial-gradient(circle at 10% 20%, rgba(15, 26, 43, 0.12), transparent 45%),
+        linear-gradient(160deg, #fdf7f0 0%, #eef5ff 55%, #f3f8f4 100%);
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, h5 {
+      font-family: "Space Grotesk", sans-serif;
+    }
+    .brand {
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .hero {
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.8));
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 24px 60px rgba(17, 25, 40, 0.12);
+      backdrop-filter: blur(8px);
+    }
+    .card-shadow {
+      background: var(--surface-soft);
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(17, 25, 40, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(6px);
+    }
+    .table {
+      font-size: 0.95rem;
+    }
+    .table thead th {
+      background: transparent;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      border-bottom: 2px solid var(--stroke);
+    }
+    .table tbody tr:hover {
+      background: rgba(47, 143, 132, 0.08);
+      cursor: pointer;
+    }
+    .table tbody td {
+      border-bottom: 1px solid var(--stroke);
+    }
+    .img-stack img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 26, 43, 0.12);
+      background: #fff;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .status-pill {
+      font-size: 0.8rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+    .btn-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+    .sort-btn {
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-4 py-lg-5">
+    <div class="hero p-4 p-lg-5 mb-4">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-lg-6">
+          <div class="text-uppercase text-muted small brand">Platzi Fake Store</div>
+          <h1 class="h3 mb-2">Products Dashboard</h1>
+          <div class="text-muted">Hiển thị dữ liệu từ API Escuelajs với bộ lọc, phân trang và xuất CSV.</div>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 justify-content-lg-end">
+            <input id="searchInput" type="search" class="form-control" placeholder="Tìm theo title..." />
+            <select id="pageSizeInput" class="form-select" style="max-width: 140px">
+              <option value="5">5 / trang</option>
+              <option value="10">10 / trang</option>
+              <option value="20" selected>20 / trang</option>
+            </select>
+            <button id="createBtn" class="btn btn-primary">Tạo mới</button>
+            <button id="exportBtn" class="btn btn-outline-dark">Export CSV</button>
+            <button id="refreshBtn" class="btn btn-dark">Tải lại</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-shadow">
+      <div class="card-body">
+        <div id="status" class="mb-3"></div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>
+                  <div class="d-flex align-items-center gap-2">
+                    <span>Title</span>
+                    <button class="btn btn-sm btn-outline-secondary sort-btn" data-sort="title" type="button">↕</button>
+                  </div>
+                </th>
+                <th>
+                  <div class="d-flex align-items-center gap-2">
+                    <span>Price</span>
+                    <button class="btn btn-sm btn-outline-secondary sort-btn" data-sort="price" type="button">↕</button>
+                  </div>
+                </th>
+                <th>Category</th>
+                <th>Images</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody"></tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 mt-3">
+          <div id="paginationInfo" class="text-muted small"></div>
+          <nav>
+            <ul id="pagination" class="pagination mb-0"></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title" id="productModalTitle">Product Detail</h5>
+            <div class="text-muted small" id="productModalMeta"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12 col-lg-5">
+              <div id="productModalImages" class="img-stack d-flex flex-wrap"></div>
+            </div>
+            <div class="col-12 col-lg-7">
+              <div class="mb-2 text-uppercase text-muted small">Edit Product</div>
+              <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input id="modalTitleInput" type="text" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Price</label>
+                <input id="modalPriceInput" type="number" min="0" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea id="modalDescriptionInput" class="form-control" rows="3"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Images (comma separated)</label>
+                <input id="modalImagesInput" type="text" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Category ID (optional)</label>
+                <input id="modalCategoryInput" type="number" min="1" class="form-control" />
+              </div>
+              <div id="modalStatus" class="small text-muted"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-dark" id="modalSaveBtn">Edit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title">Tạo sản phẩm mới</h5>
+            <div class="text-muted small">Gửi dữ liệu lên API Escuelajs</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12 col-lg-6">
+              <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input id="createTitleInput" type="text" class="form-control" placeholder="Product title" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Price</label>
+                <input id="createPriceInput" type="number" min="0" class="form-control" placeholder="0" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select id="createCategorySelect" class="form-select">
+                  <option value="">Đang tải categories...</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-12 col-lg-6">
+              <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea id="createDescriptionInput" class="form-control" rows="5" placeholder="Description..."></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Images (comma separated)</label>
+                <input id="createImagesInput" type="text" class="form-control" placeholder="https://..." />
+              </div>
+            </div>
+          </div>
+          <div id="createStatus" class="small text-muted"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+          <button type="button" class="btn btn-primary" id="createSaveBtn">Tạo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
